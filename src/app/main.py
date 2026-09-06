@@ -4,7 +4,7 @@ from fastapi import FastAPI, HTTPException
 
 from app import __version__
 from app.config import settings
-from app.models import Item, ItemCreate, ItemUpdate
+from app.models import Item, ItemCreate, ItemStatus, ItemUpdate
 from app.storage import storage
 
 app = FastAPI(title=settings.app_name, version=__version__)
@@ -19,8 +19,10 @@ def health() -> dict[str, str]:
 
 
 @app.get("/items", response_model=list[Item])
-def list_items(q: str | None = None) -> list[Item]:
+def list_items(q: str | None = None, status: ItemStatus | None = None) -> list[Item]:
     items = storage.list_all()
+    if status is not None:
+        items = [item for item in items if item.status == status]
     if q:
         needle = q.strip().lower()
         if needle:
