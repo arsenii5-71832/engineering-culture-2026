@@ -11,12 +11,11 @@ BULK_DISCOUNT_RATE = 0.05
 HIGH_TOTAL_THRESHOLD = 1000
 MEDIUM_TOTAL_THRESHOLD = 500
 
-REGULAR_HIGH_DISCOUNT = 0.1
-REGULAR_MEDIUM_DISCOUNT = 0.05
-VIP_HIGH_DISCOUNT = 0.15
-VIP_MEDIUM_DISCOUNT = 0.1
-STAFF_HIGH_DISCOUNT = 0.2
-STAFF_MEDIUM_DISCOUNT = 0.15
+CUSTOMER_DISCOUNTS = {
+    "regular": (0.1, 0.05),
+    "vip": (0.15, 0.1),
+    "staff": (0.2, 0.15),
+}
 
 PROMO_WELCOME = "WELCOME"
 PROMO_WELCOME_RATE = 0.05
@@ -30,52 +29,58 @@ INTERNATIONAL_DISCOUNTED_DELIVERY_FEE = 100
 INTERNATIONAL_STANDARD_DELIVERY_FEE = 150
 
 
-def calculate_order_total(items, customer_type, promo_code, region):
-    total = 0
+def _calculate_subtotal(items: list[dict]) -> float:
+    """Обчислює базову суму замовлення з урахуванням гуртової знижки на позицію."""
+    total = 0.0
     for item in items:
-        if item["quantity"] > 0:
-            if item["price"] > 0:
-                line = item["price"] * item["quantity"]
-                if item["quantity"] >= BULK_QUANTITY_THRESHOLD:
-                    line = line - line * BULK_DISCOUNT_RATE
-                total = total + line
+        quantity = item["quantity"]
+        price = item["price"]
+        if quantity <= 0 or price <= 0:
+            continue
+        line = price * quantity
+        if quantity >= BULK_QUANTITY_THRESHOLD:
+            line -= line * BULK_DISCOUNT_RATE
+        total += line
+    return total
 
-    if customer_type == "regular":
-        if total > HIGH_TOTAL_THRESHOLD:
-            total = total - total * REGULAR_HIGH_DISCOUNT
-        elif total > MEDIUM_TOTAL_THRESHOLD:
-            total = total - total * REGULAR_MEDIUM_DISCOUNT
-    elif customer_type == "vip":
-        if total > HIGH_TOTAL_THRESHOLD:
-            total = total - total * VIP_HIGH_DISCOUNT
-        elif total > MEDIUM_TOTAL_THRESHOLD:
-            total = total - total * VIP_MEDIUM_DISCOUNT
-    elif customer_type == "staff":
-        if total > HIGH_TOTAL_THRESHOLD:
-            total = total - total * STAFF_HIGH_DISCOUNT
-        elif total > MEDIUM_TOTAL_THRESHOLD:
-            total = total - total * STAFF_MEDIUM_DISCOUNT
 
+def _apply_customer_discount(total: float, customer_type: str) -> float:
+    """Застосовує знижку залежно від типу клієнта та суми замовлення."""
+    rates = CUSTOMER_DISCOUNTS.get(customer_type)
+    if rates is None:
+        return total
+    high_rate, medium_rate = rates
+    if total > HIGH_TOTAL_THRESHOLD:
+        return total - total * high_rate
+    if total > MEDIUM_TOTAL_THRESHOLD:
+        return total - total * medium_rate
+    return total
+
+
+def _apply_promo_code(total: float, promo_code: str | None) -> float:
+    """Застосовує промокод, якщо умови його дії виконано."""
     if promo_code == PROMO_WELCOME:
-        total = total - total * PROMO_WELCOME_RATE
-    if promo_code == PROMO_SPRING:
-        if total > PROMO_SPRING_MIN_TOTAL:
-            total = total - PROMO_SPRING_AMOUNT
+        return total - total * PROMO_WELCOME_RATE
+    if promo_code == PROMO_SPRING and total > PROMO_SPRING_MIN_TOTAL:
+        return total - PROMO_SPRING_AMOUNT
+    return total
 
+
+def _calculate_delivery(total: float, region: str) -> float:
+    """Повертає вартість доставки залежно від регіону та суми після знижок."""
     if region == "local":
-        delivery = 0
-    elif region == "national":
-        if total > FREE_DELIVERY_THRESHOLD:
-            delivery = 0
-        else:
-            delivery = NATIONAL_DELIVERY_FEE
-    else:
-        if total > FREE_DELIVERY_THRESHOLD:
-            delivery = INTERNATIONAL_DISCOUNTED_DELIVERY_FEE
-        else:
-            delivery = INTERNATIONAL_STANDARD_DELIVERY_FEE
+        return 0
+    if region == "national":
+        return 0 if total > FREE_DELIVERY_THRESHOLD else NATIONAL_DELIVERY_FEE
+    if total > FREE_DELIVERY_THRESHOLD:
+        return INTERNATIONAL_DISCOUNTED_DELIVERY_FEE
+    return INTERNATIONAL_STANDARD_DELIVERY_FEE
 
-    total = total + delivery
-    if total < 0:
-        total = 0
-    return round(total, 2)
+
+def calculate_order_total(items, customer_type, promo_code, region):
+    """Повертає фінальну вартість замовлення з урахуванням усіх знижок і доставки."""
+    total = _calculate_subtotal(items)
+    total = _apply_customer_discount(total, customer_type)
+    total = _apply_promo_code(total, promo_code)
+    total += _calculate_delivery(total, region)
+    return round(max(total, 0), 2)
