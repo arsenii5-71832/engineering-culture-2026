@@ -66,3 +66,11 @@ make lint
 ```bash
 curl "http://127.0.0.1:8000/items?q=концерт"
 ```
+
+## Оновлення події
+
+Частково оновити назву, опис або статус події за її `id`:
+
+```bash
+curl -X PATCH http://127.0.0.1:8000/items/1 -H "Content-Type: application/json" -d '{"status":"done"}'
+```
