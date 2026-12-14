@@ -1,3 +1,5 @@
+[![CI](https://github.com/arsenii5-71832/engineering-culture-2026/actions/workflows/ci.yml/badge.svg)](https://github.com/arsenii5-71832/engineering-culture-2026/actions/workflows/ci.yml)
+
 # Афіша подій
 
 ## Призначення
