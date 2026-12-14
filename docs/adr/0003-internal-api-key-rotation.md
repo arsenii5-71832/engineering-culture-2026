@@ -2,7 +2,7 @@
 
 ## Статус
 
-Accepted, 15.12.2026, https://github.com/arsenii5-71832/engineering-culture-2026/pull/TBD
+Accepted, 15.12.2026, https://github.com/arsenii5-71832/engineering-culture-2026/pull/31
 
 ## Контекст
 
