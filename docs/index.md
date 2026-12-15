@@ -3,6 +3,7 @@
 - [Runbook (запуск, перевірка, логи, відкат)](runbook.md)
 - [Безпека та модель загроз](security.md)
 - [Звіт про відкат 0.1.1 → 0.1.0](rollback.md)
+- [Onboarding (звіти та правки README)](onboarding.md)
 - [ADR 0001. Лінтер і форматер](adr/0001-code-style.md)
 - [ADR 0002. Рефакторинг модуля розрахунку вартості замовлення](adr/0002-pricing-refactoring.md)
 - [ADR 0003. Зберігання INTERNAL_API_KEY в оточенні](adr/0003-internal-api-key-rotation.md)
