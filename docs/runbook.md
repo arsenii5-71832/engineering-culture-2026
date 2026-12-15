@@ -17,15 +17,34 @@ curl http://127.0.0.1:8000/health
 Очікувана відповідь:
 
 ```json
-{"status":"ok","version":"0.1.0"}
+{"status":"ok","version":"0.1.1"}
+```
+
+Перевірка через утиліту healthcheck (код виходу `0` при HTTP `200`, інакше `1`):
+
+```bash
+python3 tools/healthcheck.py http://127.0.0.1:8000
+```
+
+Перегляд лічильників метрик у пам'яті процесу:
+
+```bash
+curl http://127.0.0.1:8000/metrics
 ```
 
 ## Де логи
 
-Сервіс пише логи у `stdout` / `stderr` процесу. Для запущеного контейнера:
+Сервіс пише структуровані JSON-логи у `stdout` / `stderr` процесу. Для запущеного контейнера:
 
 ```bash
 docker logs -f <container_id_or_name>
+```
+
+Фільтрація помилок `404` / `500` у JSON-логах:
+
+```bash
+grep '"status": 404' service2.log | head -n 5
+grep '"level": "error"' service2.log | jq .
 ```
 
 ## Як відкотити реліз
