@@ -56,3 +56,24 @@ docker stop <current_container>
 docker run -d --rm --name rollback-check -p 8000:8000 ghcr.io/arsenii5-71832/engineering-culture-2026:v0.1.0
 curl http://127.0.0.1:8000/health
 ```
+
+## Сервіс віддає 500
+
+1. Порахувати кількість відповідей `500` у логах:
+
+```bash
+grep -c '"status": 500' incident.log
+```
+
+2. Подивитися першу помилку та клас винятку:
+
+```bash
+grep '"status": 500' incident.log | head -n 1
+```
+
+3. Якщо помилка пов'язана з новим релізом або зміною — відкотитися на попередній стабільний образ:
+
+```bash
+docker stop <current_container>
+docker run -d --rm --name rollback-check -p 8000:8000 ghcr.io/arsenii5-71832/engineering-culture-2026:v0.1.0
+```
